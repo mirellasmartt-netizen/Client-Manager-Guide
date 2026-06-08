@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RDC Client Design — Manager Guide: Onboarding Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    /* Realtor.com brand palette */
+    --rdc-red:        #D92228;
+    --rdc-red-dark:   #A81920;
+    --rdc-red-light:  #F5E6E7;
+    --rdc-red-mid:    #FBCECF;
+    --rdc-navy:       #1A1A1A;
+    --rdc-navy-mid:   #2C2C2C;
+    --rdc-slate:      #3D3D3D;
+    --rdc-gray:       #F4F5F6;
+    --rdc-gray2:      #E8EAEC;
+    --rdc-gray3:      #C5CBD1;
+    --rdc-gray4:      #8A9099;
+    --rdc-text:       #1B2A3B;
+    --rdc-text2:      #4A5568;
+    --rdc-text3:      #8A9099;
+    --rdc-white:      #FFFFFF;
+    /* Functional accent colors (toned to match brand) */
+    --blue:           #1B5FA8;
+    --blue-bg:        #E8F0F9;
+    --teal:           #1A7A5E;
+    --teal-bg:        #E4F4EE;
+    --amber:          #8A6A1A;
+    --amber-bg:       #FDF3E4;
+    --purple:         #5A2A8A;
+    --purple-bg:      #F0E8F9;
+    --green:          #2A6A1A;
+    --green-bg:       #EAF4E4;
+    --radius:         10px;
+    --radius-sm:      6px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--rdc-gray);
+    color: var(--rdc-text);
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--rdc-navy);
+    color: #fff;
+    padding: 26px 40px 22px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    border-bottom: 4px solid var(--rdc-red);
+  }
+  .header-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--rdc-gray4);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .header-title {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: #fff;
+    line-height: 1.1;
+  }
+  .header-title span { color: var(--rdc-red); }
+  .header-sub { font-size: 13px; color: var(--rdc-gray4); margin-top: 4px; }
+  .header-meta { display: flex; gap: 20px; align-items: flex-end; }
+  .meta-block { text-align: right; }
+  .meta-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 22px;
+    font-weight: 500;
+    color: #fff;
+    line-height: 1;
+  }
+  .meta-lbl {
+    font-size: 11px;
+    color: var(--rdc-gray4);
+    margin-top: 2px;
+    font-family: 'DM Mono', monospace;
+  }
+  .meta-divider { width: 1px; height: 36px; background: #3A3A3A; }
+
+  /* ── ALERT ── */
+  .alert {
+    background: var(--rdc-red);
+    color: #fff;
+    padding: 10px 40px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .alert strong { font-weight: 600; }
+
+  /* ── MAIN ── */
+  .main { padding: 28px 40px 60px; display: flex; flex-direction: column; gap: 20px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--rdc-white);
+    border: 1px solid var(--rdc-gray2);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .card-head {
+    padding: 13px 18px 11px;
+    border-bottom: 1px solid var(--rdc-gray2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--rdc-white);
+  }
+  .card-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--rdc-text3);
+    font-weight: 500;
+  }
+  .card-body { padding: 16px 18px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+  /* ── STAT CARDS ── */
+  .stat-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+  .stat-card {
+    background: var(--rdc-white);
+    border: 1px solid var(--rdc-gray2);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--rdc-red);
+  }
+  .stat-card.navy::before { background: var(--rdc-navy); }
+  .stat-card.teal::before { background: var(--teal); }
+  .stat-card.amber::before { background: var(--amber); }
+  .stat-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--rdc-text);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-lbl { font-size: 12px; color: var(--rdc-text3); }
+  .stat-note { font-size: 11px; color: var(--rdc-red); margin-top: 4px; font-weight: 500; }
+  .stat-card.navy .stat-note { color: var(--rdc-navy); }
+  .stat-card.teal .stat-note { color: var(--teal); }
+  .stat-card.amber .stat-note { color: var(--amber); }
+
+  /* ── CHIPS ── */
+  .chip {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .chip-red    { background: var(--rdc-red-light); color: var(--rdc-red-dark); }
+  .chip-navy   { background: #E0E6EC; color: var(--rdc-navy); }
+  .chip-blue   { background: var(--blue-bg); color: var(--blue); }
+  .chip-teal   { background: var(--teal-bg); color: var(--teal); }
+  .chip-amber  { background: var(--amber-bg); color: var(--amber); }
+  .chip-purple { background: var(--purple-bg); color: var(--purple); }
+  .chip-green  { background: var(--green-bg); color: var(--green); }
+  .chip-gray   { background: var(--rdc-gray2); color: var(--rdc-text2); border: 1px solid var(--rdc-gray3); }
+  .chip-warn   { background: #FFF4E5; color: #7D4E00; }
+
+  /* ── PERSON ROWS ── */
+  .person-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--rdc-gray2);
+  }
+  .person-row:last-child { border-bottom: none; }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; font-weight: 500;
+    flex-shrink: 0; letter-spacing: 0.03em;
+  }
+  .person-info { flex: 1; min-width: 0; }
+  .person-name { font-size: 13px; font-weight: 500; color: var(--rdc-text); }
+  .person-sub  { font-size: 12px; color: var(--rdc-text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .person-flags { display: flex; gap: 4px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+
+  /* ── PARTNER ROWS ── */
+  .partner-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--rdc-gray2);
+  }
+  .partner-row:last-child { border-bottom: none; }
+  .partner-name { font-size: 13px; font-weight: 500; color: var(--rdc-text); flex: 0 0 148px; }
+  .partner-role { font-size: 12px; color: var(--rdc-text2); flex: 1; }
+
+  /* ── MEETING ROWS ── */
+  .meeting-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--rdc-gray2);
+  }
+  .meeting-row:last-child { border-bottom: none; }
+  .freq-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .meeting-name { flex: 1; font-size: 13px; color: var(--rdc-text); }
+  .meeting-badge { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--rdc-text3); flex-shrink: 0; }
+  .freq-legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+  .freq-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--rdc-text3); font-family: 'DM Mono', monospace; }
+
+  /* ── CHECKLIST ── */
+  .check-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--rdc-gray2);
+    cursor: pointer; user-select: none;
+    transition: opacity 0.15s;
+  }
+  .check-item:last-child { border-bottom: none; }
+  .check-item:hover { opacity: 0.8; }
+  .checkbox {
+    width: 16px; height: 16px; border-radius: 4px;
+    border: 1.5px solid var(--rdc-gray3);
+    flex-shrink: 0; margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s; background: #fff;
+  }
+  .checkbox.checked { background: var(--rdc-red); border-color: var(--rdc-red); }
+  .checkmark { display: none; color: #fff; font-size: 10px; line-height: 1; }
+  .checkbox.checked .checkmark { display: block; }
+  .check-text { font-size: 13px; color: var(--rdc-text); line-height: 1.4; }
+  .check-text.done { color: var(--rdc-text3); text-decoration: line-through; }
+  .phase-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.08em;
+    text-transform: uppercase; font-weight: 500;
+    padding: 0 0 10px;
+    border-bottom: 2px solid;
+    margin-bottom: 4px;
+  }
+  .phase-label.p1 { color: var(--rdc-red); border-color: var(--rdc-red); }
+  .phase-label.p2 { color: var(--teal); border-color: var(--teal); }
+  .phase-label.p3 { color: var(--rdc-navy); border-color: var(--rdc-navy); }
+
+  /* ── WEEKLY RHYTHM ── */
+  .rhythm-card {
+    background: var(--rdc-gray);
+    border: 1px solid var(--rdc-gray2);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+  }
+  .rhythm-day {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; font-weight: 500;
+    color: var(--rdc-red);
+    letter-spacing: 0.05em; margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .rhythm-item {
+    font-size: 12px; color: var(--rdc-text2);
+    padding-left: 12px; position: relative;
+    line-height: 1.4; margin-bottom: 4px;
+  }
+  .rhythm-item::before {
+    content: '—'; position: absolute; left: 0;
+    color: var(--rdc-gray3); font-size: 10px; top: 1px;
+  }
+
+  /* ── AI ROWS ── */
+  .ai-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--rdc-gray2);
+  }
+  .ai-row:last-child { border-bottom: none; }
+  .ai-icon-wrap {
+    width: 34px; height: 34px; border-radius: var(--radius-sm);
+    background: var(--rdc-gray); font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; border: 1px solid var(--rdc-gray2);
+  }
+  .ai-name { font-size: 13px; font-weight: 500; color: var(--rdc-text); }
+  .ai-desc { font-size: 12px; color: var(--rdc-text2); }
+  .ai-info { flex: 1; }
+
+  /* ── PRODUCT PILLS ── */
+  .product-areas { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .product-pill {
+    flex: 1; min-width: 140px;
+    background: var(--rdc-gray);
+    border: 1px solid var(--rdc-gray2);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    border-left: 3px solid var(--rdc-gray3);
+  }
+  .product-pill.priority {
+    border-left-color: var(--rdc-red);
+    background: var(--rdc-red-light);
+  }
+  .product-pill-name { font-weight: 500; font-size: 13px; color: var(--rdc-text); margin-bottom: 3px; }
+  .product-pill-note { font-size: 11px; color: var(--rdc-text2); line-height: 1.4; }
+  .product-pill.priority .product-pill-name { color: var(--rdc-red-dark); }
+
+  /* ── TAGS ROW ── */
+  .tags-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rdc-gray2); }
+
+  /* ── PROGRESS ── */
+  .progress-track { height: 4px; background: var(--rdc-gray2); border-radius: 4px; overflow: hidden; margin-top: 6px; }
+  .progress-fill { height: 100%; border-radius: 4px; }
+
+  /* ── INLINE PANELS ── */
+  .panel {
+    padding: 12px; background: var(--rdc-gray);
+    border-radius: var(--radius-sm); border: 1px solid var(--rdc-gray2);
+  }
+  .panel-title { font-size: 12px; font-weight: 500; color: var(--rdc-text); margin-bottom: 5px; }
+  .panel-body  { font-size: 12px; color: var(--rdc-text2); line-height: 1.6; }
+
+  /* ── ANTI-PATTERN WARNING ── */
+  .warn-bar {
+    margin-top: 12px; padding: 10px 12px;
+    background: #FFF4E5; border-radius: var(--radius-sm);
+    border: 1px solid #F6C060;
+  }
+  .warn-label { font-size: 10px; font-weight: 500; font-family: 'DM Mono', monospace; letter-spacing: 0.08em; color: #7D4E00; margin-bottom: 3px; text-transform: uppercase; }
+  .warn-text  { font-size: 12px; color: var(--rdc-text2); }
+
+  /* ── BOTTOM-LINE CARDS ── */
+  .bl-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+  .bl-card {
+    padding: 14px; background: var(--rdc-gray);
+    border-radius: var(--radius-sm); border: 1px solid var(--rdc-gray2);
+  }
+  .bl-num { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--rdc-text3); margin-bottom: 5px; }
+  .bl-name { font-size: 13px; font-weight: 500; color: var(--rdc-text); margin-bottom: 4px; }
+  .bl-desc { font-size: 12px; color: var(--rdc-text2); line-height: 1.4; }
+  .bl-card.highlight {
+    background: var(--rdc-red-light);
+    border-color: var(--rdc-red-mid);
+  }
+  .bl-card.highlight .bl-num { color: var(--rdc-red); }
+  .bl-card.highlight .bl-name { color: var(--rdc-red-dark); }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center; font-family: 'DM Mono', monospace;
+    font-size: 10px; color: var(--rdc-text3);
+    padding: 0 40px 36px; letter-spacing: 0.04em;
+  }
+
+  /* ── SECTION CARD HEAD ACCENT ── */
+  .card-head.red-accent { border-left: 3px solid var(--rdc-red); }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<div class="header">
+  <div>
+    <div class="header-eyebrow">Realtor.com · Client Design</div>
+    <div class="header-title">Manager Guide: <span>Onboarding Dashboard</span></div>
+    <div class="header-sub">Reporting to Ava DeVoe · RealPro Dashboard, RealPro App, Online Store</div>
+  </div>
+  <div class="header-meta">
+    <div class="meta-block">
+      <div class="meta-val">6</div>
+      <div class="meta-lbl">Directs</div>
+    </div>
+    <div class="meta-divider"></div>
+    <div class="meta-block">
+      <div class="meta-val">3</div>
+      <div class="meta-lbl">Areas</div>
+    </div>
+    <div class="meta-divider"></div>
+    <div class="meta-block">
+      <div class="meta-val">Jun 22</div>
+      <div class="meta-lbl">PM/GM Deadline</div>
+    </div>
+    <div class="meta-divider"></div>
+    <div class="meta-block">
+      <div class="meta-val">90</div>
+      <div class="meta-lbl">Day Ramp</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── ALERT ── -->
+<div class="alert">
+  <span>⚠</span>
+  <span><strong>Time-sensitive:</strong> Performance reviews run Jun 3–30. Enter PMs/GMs for all directs by <strong>Jun 22</strong>. Leader/employee conversations happen in <strong>July</strong>. PMs: 1–3 quantitative goals, weighted to 100%. GMs: 2–3 foundational expectations, unweighted.</span>
+</div>
+
+<div class="main">
+
+  <!-- ── STAT ROW ── -->
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="stat-val">MVIP</div>
+      <div class="stat-lbl">Highest-priority migration</div>
+      <div class="stat-note">RCC away from ProDash + FocusFire</div>
+    </div>
+    <div class="stat-card navy">
+      <div class="stat-val">Jul</div>
+      <div class="stat-lbl">Christina Poon returns</div>
+      <div class="stat-note" style="color:var(--rdc-navy);">Julie is interim MVIP/RCC lead</div>
+    </div>
+    <div class="stat-card teal">
+      <div class="stat-val">Jul</div>
+      <div class="stat-lbl">Carolina's contract ends</div>
+      <div class="stat-note" style="color:var(--teal);">Backfill decision is yours to own</div>
+    </div>
+    <div class="stat-card amber">
+      <div class="stat-val">FY27</div>
+      <div class="stat-lbl">Strategy season now</div>
+      <div class="stat-note" style="color:var(--amber);">Become a visible voice in planning</div>
+    </div>
+  </div>
+
+  <!-- ── PORTFOLIO ── -->
+  <div class="card">
+    <div class="card-head red-accent"><span class="card-title">Portfolio — product areas</span></div>
+    <div class="card-body">
+      <div class="product-areas">
+        <div class="product-pill priority">
+          <div class="product-pill-name">RealPro Dashboard</div>
+          <div class="product-pill-note">Highest complexity · MVIP/RCC migration · strategic priority · includes ProDash & FocusFire legacy work</div>
+        </div>
+        <div class="product-pill">
+          <div class="product-pill-name">RealPro App</div>
+          <div class="product-pill-note">Native mobile experience · app-specific UX patterns</div>
+        </div>
+        <div class="product-pill">
+          <div class="product-pill-name">Online Store</div>
+          <div class="product-pill-note">Billing · login · notifications · contractor transition in July</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TEAM + PARTNERS ── -->
+  <div class="grid-2">
+
+    <!-- Direct reports -->
+    <div class="card">
+      <div class="card-head red-accent"><span class="card-title">Direct reports</span></div>
+      <div class="card-body" style="padding:0 18px;">
+        <div class="person-row">
+          <div class="avatar" style="background:#E0E6EC;color:var(--rdc-navy);">PS</div>
+          <div class="person-info">
+            <div class="person-name">Pooja Sheth</div>
+            <div class="person-sub">RealPro Dashboard · platform & team history</div>
+          </div>
+          <div class="person-flags"><span class="chip chip-navy">Dashboard</span></div>
+        </div>
+        <div class="person-row">
+          <div class="avatar" style="background:var(--teal-bg);color:var(--teal);">LL</div>
+          <div class="person-info">
+            <div class="person-name">Lauren Lang</div>
+            <div class="person-sub">Online Store + Billing, login, notifications</div>
+          </div>
+          <div class="person-flags"><span class="chip chip-teal">Store</span></div>
+        </div>
+        <div class="person-row">
+          <div class="avatar" style="background:var(--purple-bg);color:var(--purple);">WS</div>
+          <div class="person-info">
+            <div class="person-name">Will Soemargo</div>
+            <div class="person-sub">RealPro App · native mobile UX</div>
+          </div>
+          <div class="person-flags"><span class="chip chip-purple">App</span></div>
+        </div>
+        <div class="person-row">
+          <div class="avatar" style="background:var(--amber-bg);color:var(--amber);">JG</div>
+          <div class="person-info">
+            <div class="person-name">Jon Grimes</div>
+            <div class="person-sub">MVIP/RCC in Dashboard</div>
+          </div>
+          <div class="person-flags"><span class="chip chip-amber">Focus TBD</span></div>
+        </div>
+        <div class="person-row">
+          <div class="avatar" style="background:var(--rdc-red-light);color:var(--rdc-red-dark);">CP</div>
+          <div class="person-info">
+            <div class="person-name">Christina Poon</div>
+            <div class="person-sub">MVIP/RCC lead · Julie is interim</div>
+          </div>
+          <div class="person-flags"><span class="chip chip-red">Leave → Jul</span></div>
+        </div>
+        <div class="person-row">
+          <div class="avatar" style="background:var(--green-bg);color:var(--green);">CS</div>
+          <div class="person-info">
+            <div class="person-name">Carolina Sanchez</div>
+            <div class="person-sub">Online Store · contractor</div>
+          </div>
+          <div class="person-flags"><span class="chip chip-warn">Contract ends Jul</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cross-functional partners -->
+    <div class="card">
+      <div class="card-head red-accent"><span class="card-title">Cross-functional partners</span></div>
+      <div class="card-body" style="padding:0 18px;">
+        <div class="partner-row">
+          <div class="partner-name">Whitney Perez</div>
+          <div class="partner-role">Primary PM · Dashboard, App, Online Store</div>
+          <span class="chip chip-red">Primary PM</span>
+        </div>
+        <div class="partner-row">
+          <div class="partner-name">Ashley Adams</div>
+          <div class="partner-role">Engineering · Dashboard & App</div>
+          <span class="chip chip-purple">Eng</span>
+        </div>
+        <div class="partner-row">
+          <div class="partner-name">Liz Stranack</div>
+          <div class="partner-role">Engineering · Dashboard & App</div>
+          <span class="chip chip-purple">Eng</span>
+        </div>
+        <div class="partner-row">
+          <div class="partner-name">Pallavi Tammana</div>
+          <div class="partner-role">Engineering · Online Store</div>
+          <span class="chip chip-purple">Eng</span>
+        </div>
+        <div class="partner-row">
+          <div class="partner-name">Timothy Ballew</div>
+          <div class="partner-role">UXR · day-to-day partner</div>
+          <span class="chip chip-teal">UXR</span>
+        </div>
+        <div class="partner-row">
+          <div class="partner-name">Laura Eddy</div>
+          <div class="partner-role">UXR org lead</div>
+          <span class="chip chip-teal">UXR</span>
+        </div>
+        <div class="partner-row">
+          <div class="partner-name">Ava DeVoe</div>
+          <div class="partner-role">Manager · weekly 1:1</div>
+          <span class="chip chip-gray">Reports to</span>
+        </div>
+        <div class="partner-row">
+          <div class="partner-name">Marivi</div>
+          <div class="partner-role">Peer design lead · bi-weekly 1:1</div>
+          <span class="chip chip-gray">Peer</span>
+        </div>
+        <div class="partner-row">
+          <div class="partner-name">Julie</div>
+          <div class="partner-role">Day-to-day first stop for product & team history</div>
+          <span class="chip chip-navy">Go-to</span>
+        </div>
+        <div class="partner-row">
+          <div class="partner-name">Louise + DS team</div>
+          <div class="partner-role">Design Systems · #design-systems · #rdc-ui</div>
+          <span class="chip chip-blue">Design Sys</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── MEETINGS + RHYTHM ── -->
+  <div class="grid-2">
+
+    <!-- Meeting cadence -->
+    <div class="card">
+      <div class="card-head red-accent"><span class="card-title">Meeting cadence</span></div>
+      <div class="card-body">
+        <div class="freq-legend">
+          <div class="freq-item"><span class="freq-dot" style="background:var(--rdc-red)"></span>Weekly</div>
+          <div class="freq-item"><span class="freq-dot" style="background:var(--teal)"></span>Bi-weekly</div>
+          <div class="freq-item"><span class="freq-dot" style="background:var(--amber)"></span>Monthly</div>
+          <div class="freq-item"><span class="freq-dot" style="background:var(--rdc-navy)"></span>Quarterly</div>
+        </div>
+        <div class="meeting-row"><span class="freq-dot" style="background:var(--rdc-red)"></span><span class="meeting-name">Weekly project updates — at-risk items (Mon)</span><span class="meeting-badge">Weekly</span></div>
+        <div class="meeting-row"><span class="freq-dot" style="background:var(--rdc-red)"></span><span class="meeting-name">1:1 with Ava DeVoe</span><span class="meeting-badge">Weekly</span></div>
+        <div class="meeting-row"><span class="freq-dot" style="background:var(--rdc-red)"></span><span class="meeting-name">1:1s with each direct report</span><span class="meeting-badge">Weekly</span></div>
+        <div class="meeting-row"><span class="freq-dot" style="background:var(--rdc-red)"></span><span class="meeting-name">Design critique</span><span class="meeting-badge">Weekly</span></div>
+        <div class="meeting-row"><span class="freq-dot" style="background:var(--teal)"></span><span class="meeting-name">1:1 with Marivi</span><span class="meeting-badge">Bi-weekly</span></div>
+        <div class="meeting-row"><span class="freq-dot" style="background:var(--teal)"></span><span class="meeting-name">Client partner syncs (cross-team work review)</span><span class="meeting-badge">Bi-weekly</span></div>
+        <div class="meeting-row"><span class="freq-dot" style="background:var(--amber)"></span><span class="meeting-name">Client product & design sync</span><span class="meeting-badge">Monthly</span></div>
+        <div class="meeting-row"><span class="freq-dot" style="background:var(--amber)"></span><span class="meeting-name">Client tech review</span><span class="meeting-badge">Monthly</span></div>
+        <div class="meeting-row"><span class="freq-dot" style="background:var(--rdc-navy)"></span><span class="meeting-name">Client & revenue all hands</span><span class="meeting-badge">Quarterly</span></div>
+        <div class="warn-bar">
+          <div class="warn-label">Anti-pattern to avoid</div>
+          <div class="warn-text">Designers attend sprint planning, refinement, standup & review. You don't need to — stay close to outcomes and escalations, not every ritual.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Weekly rhythm -->
+    <div class="card">
+      <div class="card-head red-accent"><span class="card-title">Weekly operating rhythm</span></div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="rhythm-card">
+          <div class="rhythm-day">Monday</div>
+          <div class="rhythm-item">Review weekly exec product update</div>
+          <div class="rhythm-item">Identify at-risk items in your portfolio</div>
+          <div class="rhythm-item">Check staffing pressure and delivery risk</div>
+          <div class="rhythm-item">Flag design decisions needing escalation</div>
+        </div>
+        <div class="rhythm-card">
+          <div class="rhythm-day">Tuesday – Wednesday</div>
+          <div class="rhythm-item">PM/EM partner time and critique prep</div>
+          <div class="rhythm-item">Use design critique to calibrate quality bar</div>
+          <div class="rhythm-item">Unblock designers and surface system patterns</div>
+        </div>
+        <div class="rhythm-card">
+          <div class="rhythm-day">Thursday – Friday</div>
+          <div class="rhythm-item">Close loops with directs, leads, and Ava</div>
+          <div class="rhythm-item">Jira / Confluence documentation hygiene</div>
+          <div class="rhythm-item">Watch for design system opportunities</div>
+          <div class="rhythm-item">Flag research needs and upcoming reviews</div>
+        </div>
+        <div class="panel">
+          <div class="panel-title" style="color:var(--rdc-text3);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;">Help & escalation</div>
+          <div style="display:flex;flex-direction:column;gap:5px;margin-top:6px;">
+            <div class="panel-body"><strong style="color:var(--rdc-text);font-weight:500;">People:</strong> People Leader Quick Start · RealSuccess Framework · Real Appreciation Hub</div>
+            <div class="panel-body"><strong style="color:var(--rdc-text);font-weight:500;">Product history:</strong> Julie is your first stop</div>
+            <div class="panel-body"><strong style="color:var(--rdc-text);font-weight:500;">Design system:</strong> Louise · #design-systems · #rdc-ui · office hours</div>
+            <div class="panel-body"><strong style="color:var(--rdc-text);font-weight:500;">Research:</strong> Sharpr · Medallia (Client CSAT) · UserTesting.com</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── 90-DAY CHECKLIST ── -->
+  <div class="card">
+    <div class="card-head red-accent"><span class="card-title">90-day checklist — click to check off</span></div>
+    <div class="card-body">
+      <div class="grid-3">
+        <div>
+          <div class="phase-label p1">Days 1–30 · Learn & trust</div>
+          <div id="p1"></div>
+        </div>
+        <div>
+          <div class="phase-label p2">Days 31–60 · Activate & align</div>
+          <div id="p2"></div>
+        </div>
+        <div>
+          <div class="phase-label p3">Days 61–90 · Own & lead</div>
+          <div id="p3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── AI ADOPTION ── -->
+  <div class="card">
+    <div class="card-head red-accent"><span class="card-title">AI adoption — stack, priorities & manager playbook</span></div>
+    <div class="card-body">
+      <div class="grid-2">
+        <div>
+          <div style="font-size:10px;font-weight:500;color:var(--rdc-text3);font-family:'DM Mono',monospace;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:10px;">Current tool stack</div>
+          <div class="ai-row">
+            <div class="ai-icon-wrap">🔍</div>
+            <div class="ai-info"><div class="ai-name">Glean</div><div class="ai-desc">Internal knowledge retrieval and product context</div></div>
+            <span class="chip chip-green">Active</span>
+          </div>
+          <div class="ai-row">
+            <div class="ai-icon-wrap">✨</div>
+            <div class="ai-info"><div class="ai-name">Gemini</div><div class="ai-desc">Deep research, ideation, content drafting</div></div>
+            <span class="chip chip-green">Active</span>
+          </div>
+          <div class="ai-row">
+            <div class="ai-icon-wrap">⬡</div>
+            <div class="ai-info"><div class="ai-name">Figma Make</div><div class="ai-desc">Early prototyping, moving ideation upstream</div></div>
+            <span class="chip chip-green">Active</span>
+          </div>
+          <div class="ai-row">
+            <div class="ai-icon-wrap">📓</div>
+            <div class="ai-info"><div class="ai-name">Notebook LM</div><div class="ai-desc">Grounded summarization of source materials</div></div>
+            <span class="chip chip-teal">Encourage</span>
+          </div>
+          <div class="ai-row">
+            <div class="ai-icon-wrap">🤖</div>
+            <div class="ai-info"><div class="ai-name">Claude</div><div class="ai-desc">Most requested — perceived as inaccessible or unsanctioned</div></div>
+            <span class="chip chip-warn">Unlock</span>
+          </div>
+          <div class="tags-row">
+            <div style="font-size:10px;font-weight:500;color:var(--rdc-text3);font-family:'DM Mono',monospace;letter-spacing:0.08em;text-transform:uppercase;width:100%;margin-bottom:2px;">Highest-ROI automation targets</div>
+            <span class="chip chip-purple">Meeting synthesis</span>
+            <span class="chip chip-purple">Jira ticket creation</span>
+            <span class="chip chip-purple">Critique prep</span>
+            <span class="chip chip-purple">Visual QA</span>
+            <span class="chip chip-purple">Dev handoff setup</span>
+            <span class="chip chip-purple">DS gap analysis</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="font-size:10px;font-weight:500;color:var(--rdc-text3);font-family:'DM Mono',monospace;letter-spacing:0.08em;text-transform:uppercase;">Manager playbook</div>
+          <div class="panel">
+            <div class="panel-title">Where AI is working today</div>
+            <div class="panel-body">Strongest in Research & Discovery. Biggest untapped opportunity: Development & QA and Launch & Feedback.</div>
+            <div style="margin-top:8px;">
+              <div style="font-size:11px;color:var(--rdc-text3);margin-bottom:3px;">Research & Discovery</div>
+              <div class="progress-track"><div class="progress-fill" style="width:75%;background:var(--teal);"></div></div>
+              <div style="font-size:11px;color:var(--rdc-text3);margin-top:6px;margin-bottom:3px;">Dev & QA / Launch & Feedback</div>
+              <div class="progress-track"><div class="progress-fill" style="width:25%;background:var(--rdc-red);"></div></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-title">Biggest barrier</div>
+            <div class="panel-body">Time scarcity — teams too busy with manual "glue work" to experiment. Your job: remove that pressure by targeting the highest-friction tasks first.</div>
+          </div>
+          <div class="panel">
+            <div class="panel-title">Workflow changes to adopt now</div>
+            <div class="panel-body">
+              · Design feedback in Figma; scope/timeline in Jira — no decisions buried in DMs<br>
+              · Formalize Ready for Dev as a checklist walkthrough<br>
+              · Standardize 6-zone Ready for Dev page anatomy<br>
+              · Add Build Support time in sprint planning (10–20% of design time)<br>
+              · Two-tier change triage: small = adjust in place; large = new Jira ticket
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-title">Measure adoption without punitive framing</div>
+            <div class="panel-body">
+              · AI pulse survey twice per quarter (usefulness, friction, confidence)<br>
+              · Jira AI Multiplier — expected vs. actual AI use per ticket<br>
+              · In sprint review, call out one concrete AI win<br>
+              · Close the loop visibly when the team flags friction
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ── MARIVI QUESTIONS ── -->
+  <div class="card">
+    <div class="card-head red-accent"><span class="card-title">Questions to ask Marivi — bi-weekly 1:1</span></div>
+    <div class="card-body">
+      <div class="grid-3" style="gap:14px;">
+
+        <div class="panel" style="align-self:start;">
+          <div style="font-size:10px;font-weight:500;color:var(--rdc-red);font-family:'DM Mono',monospace;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px;">Team &amp; org context</div>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:7px;">
+            <li style="font-size:12px;color:var(--rdc-text2);line-height:1.4;padding-left:10px;border-left:2px solid var(--rdc-gray2);">What do you wish you had known in your first 60 days leading design here?</li>
+            <li style="font-size:12px;color:var(--rdc-text2);line-height:1.4;padding-left:10px;border-left:2px solid var(--rdc-gray2);">Where do new design leaders usually underestimate the complexity of RDC?</li>
+            <li style="font-size:12px;color:var(--rdc-text2);line-height:1.4;padding-left:10px;border-left:2px solid var(--rdc-gray2);">What are the unwritten norms on the Client side that are important to learn quickly?</li>
+            <li style="font-size:12px;color:var(--rdc-text2);line-height:1.4;padding-left:10px;border-left:2px solid var(--rdc-gray2);">How does Ava like to be kept in the loop when things are going well vs. off track?</li>
+            <li style="font-size:12px;color:var(--rdc-text2);line-height:1.4;padding-left:10px;border-left:2px solid var(--rdc-gray2);">What tends to make someone successful on Ava's team beyond the obvious?</li>
+          </ul>
+        </div>
+
+        <div class="panel" style="align-self:start;">
+          <div style="font-size:10px;font-weight:500;color:var(--rdc-red);font-family:'DM Mono',monospace;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px;">Managing the team</div>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:7px;">
+            <li style="font-size:12px;color:var(--rdc-text2);line-height:1.4;padding-left:10px;border-left:2px solid var(--rdc-gray2);">What has worked best for managing senior designers — balancing autonomy with oversight?</li>
+            <li style="font-size:12px;color:var(--rdc-text2);line-height:1.4;padding-left:10px;border-left:2px solid var(--rdc-gray2);">What is the right quality bar for design managers in terms of depth vs. coaching through leads?</li>
+            <li style="font-size:12px;color:var(--rdc-text2);line-height:1.4;padding-left:10px;border-left:2px solid var(--rdc-gray2);">Are there common people-management mistakes you've seen in this org I should avoid?</li>
+            <li style="font-size:12px;color:var(--rdc-text2);line-height:1.4;padding-left:10px;border-left:2px solid var(--rdc-gray2);">How do you handle performance issues or lower-confidence designers here culturally?</li>
+            <li style="font-size:12px;color:var(--rdc-text2);line-height:1.4;padding-left:10px;border-left:2px solid var(--rdc-gray2);">How do you think about growth planning and stretch opportunities for designers at RDC?</li>
+          </ul>
+        </div>
+
+        <div class="panel" style="align-self:start;">
+          <div style="font-size:10px;font-weight:500;color:var(--rdc-red);font-family:'DM Mono',monospace;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px;">Operating rhythm &amp; process</div>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:7px;">
+            <li style="font-size:12px;color:var(--rdc-text2);line-height:1.4;padding-left:10px;border-left:2px solid var(--rdc-gray2);">Which meetings are actually important for me to attend vs. better delegated once ramped?</li>
+            <li style="font-size:12px;color:var(--rdc-text2);line-height:1.4;padding-left:10px;border-left:2px solid var(--rdc-gray2);">Where do projects most often wobble — roadmap, design quality, cross-functional alignment, or handoff?</li>
+            <li style="font-size:12px;color:var(--rdc-text2);line-height:1.4;padding-left:10px;border-left:2px solid var(--rdc-gray2);">What does good Jira and Confluence hygiene look like in practice on your teams?</li>
+            <li style="font-size:12px;color:var(--rdc-text2);line-height:1.4;padding-left:10px;border-left:2px solid var(--rdc-gray2);">Are there templates, rituals, or routines you use that I should adopt vs. reinvent?</li>
+            <li style="font-size:12px;color:var(--rdc-text2);line-height:1.4;padding-left:10px;border-left:2px solid var(--rdc-gray2);">When you see a project going sideways, what are your early warning signs?</li>
+          </ul>
+        </div>
+
+        <div class="panel" style="align-self:start;">
+          <div style="font-size:10px;font-weight:500;color:var(--rdc-red);font-family:'DM Mono',monospace;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px;">Cross-functional partnership</div>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:7px;">
+            <li style="font-size:12px;color:var(--rdc-text2);line-height:1.4;padding-left:10px;border-left:2px solid var(--rdc-gray2);">What has worked best for building strong PM and EM partnerships here?</li>
+            <li style="font-size:12px;color:var(--rdc-text2);line-height:1.4;padding-left:10px;border-left:2px solid var(--rdc-gray2);">Where do Client PMs or engineers most often need more from design?</li>
+            <li style="font-size:12px;color:var(--rdc-text2);line-height:1.4;padding-left:10px;border-left:2px solid var(--rdc-gray2);">Are there partner dynamics or stakeholder relationships I should navigate especially carefully?</li>
+            <li style="font-size:12px;color:var(--rdc-text2);line-height:1.4;padding-left:10px;border-left:2px solid var(--rdc-gray2);">Who are the cross-functional partners you'd prioritize building real trust with first?</li>
+            <li style="font-size:12px;color:var(--rdc-text2);line-height:1.4;padding-left:10px;border-left:2px solid var(--rdc-gray2);">Where do you think design can have outsized influence right now if we show up proactively?</li>
+          </ul>
+        </div>
+
+        <div class="panel" style="align-self:start;">
+          <div style="font-size:10px;font-weight:500;color:var(--rdc-red);font-family:'DM Mono',monospace;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px;">Portfolio &amp; overlap</div>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:7px;">
+            <li style="font-size:12px;color:var(--rdc-text2);line-height:1.4;padding-left:10px;border-left:2px solid var(--rdc-gray2);">Where do your areas and mine overlap most, and where should we stay tightly synced?</li>
+            <li style="font-size:12px;color:var(--rdc-text2);line-height:1.4;padding-left:10px;border-left:2px solid var(--rdc-gray2);">Are there places where the Client experience can drift if we're not aligned across teams?</li>
+            <li style="font-size:12px;color:var(--rdc-text2);line-height:1.4;padding-left:10px;border-left:2px solid var(--rdc-gray2);">How are you thinking about the Unified Platform vision and what should I keep in mind?</li>
+            <li style="font-size:12px;color:var(--rdc-text2);line-height:1.4;padding-left:10px;border-left:2px solid var(--rdc-gray2);">Are there current or upcoming initiatives where partnering closely early would help?</li>
+            <li style="font-size:12px;color:var(--rdc-text2);line-height:1.4;padding-left:10px;border-left:2px solid var(--rdc-gray2);">If you were in my seat, what would you focus on first across Dashboard, App, and Online Store?</li>
+          </ul>
+        </div>
+
+        <div class="panel" style="align-self:start;">
+          <div style="font-size:10px;font-weight:500;color:var(--rdc-red);font-family:'DM Mono',monospace;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px;">Design system, quality &amp; strategy</div>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:7px;">
+            <li style="font-size:12px;color:var(--rdc-text2);line-height:1.4;padding-left:10px;border-left:2px solid var(--rdc-gray2);">How do you help your team know when to solve locally vs. involve Design Systems?</li>
+            <li style="font-size:12px;color:var(--rdc-text2);line-height:1.4;padding-left:10px;border-left:2px solid var(--rdc-gray2);">Where do teams here create avoidable design debt?</li>
+            <li style="font-size:12px;color:var(--rdc-text2);line-height:1.4;padding-left:10px;border-left:2px solid var(--rdc-gray2);">What does a strong relationship with Louise and the Design Systems team look like in practice?</li>
+            <li style="font-size:12px;color:var(--rdc-text2);line-height:1.4;padding-left:10px;border-left:2px solid var(--rdc-gray2);">Where do you think leadership most wants design managers to elevate from execution into strategy?</li>
+            <li style="font-size:12px;color:var(--rdc-text2);line-height:1.4;padding-left:10px;border-left:2px solid var(--rdc-gray2);">If you were giving me one piece of blunt advice for my next 90 days, what would it be?</li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div style="margin-top:14px;padding:12px 14px;background:var(--rdc-red-light);border:1px solid var(--rdc-red-mid);border-radius:var(--radius-sm);">
+        <div style="font-size:10px;font-weight:500;font-family:'DM Mono',monospace;letter-spacing:0.08em;text-transform:uppercase;color:var(--rdc-red-dark);margin-bottom:8px;">Good closing questions if time is short</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <span class="chip chip-red">What should I absolutely not miss in my first month?</span>
+          <span class="chip chip-red">What would make you say "Mirella is ramping really well" by end of quarter?</span>
+          <span class="chip chip-red">Is there anything I haven't asked yet that I should?</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── BOTTOM LINE ── -->
+  <div class="card" style="border-color:var(--rdc-navy);border-width:1.5px;">
+    <div class="card-head" style="background:var(--rdc-navy);">
+      <span class="card-title" style="color:var(--rdc-gray4);">Bottom line — five things to do really well</span>
+    </div>
+    <div class="card-body">
+      <div class="bl-grid">
+        <div class="bl-card">
+          <div class="bl-num">01</div>
+          <div class="bl-name">Build trust & clarity</div>
+          <div class="bl-desc">With all six designers. Establish 1:1 cadence, understand strengths, give clarity on long-term role through FY27.</div>
+        </div>
+        <div class="bl-card">
+          <div class="bl-num">02</div>
+          <div class="bl-name">Tight cross-functional alignment</div>
+          <div class="bl-desc">Keep design connected to PM, EM, and UXR across Dashboard, App, and Online Store.</div>
+        </div>
+        <div class="bl-card">
+          <div class="bl-num">03</div>
+          <div class="bl-name">Raise the quality bar</div>
+          <div class="bl-desc">Through critique, partner reviews, and stronger Jira/Confluence process discipline.</div>
+        </div>
+        <div class="bl-card">
+          <div class="bl-num">04</div>
+          <div class="bl-name">Right design system calls</div>
+          <div class="bl-desc">Know when to standardize, escalate to Design Systems, or accept a temporary local solution.</div>
+        </div>
+        <div class="bl-card">
+          <div class="bl-num">05</div>
+          <div class="bl-name">Manage by outcomes</div>
+          <div class="bl-desc">PMs/GMs, portfolio impact, team effectiveness — not by sitting in every ceremony.</div>
+        </div>
+        <div class="bl-card highlight">
+          <div class="bl-num">North star</div>
+          <div class="bl-name">Learn fast · Create clarity</div>
+          <div class="bl-desc">Raise the quality bar and scale the team through strong operating habits.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  Sources: Mirella Onboarding Guide · Design Critique Playbook · Design System Contribution Best Practices · RealSuccess Framework · FY27 Goal Setting
+</div>
+
+<script>
+  const phases = {
+    p1: [
+      "Establish 1:1 cadence and norms with each designer",
+      "Deep dive on each person's work, strengths, growth goals, and current allocation",
+      "Learn Jira, Confluence, Figma files for all three areas",
+      "Learn roadmap and framework docs for your portfolio",
+      "Build trust with design, PM, eng, UXR, Customer Care, Customer Success partners",
+      "Optimize for learning — not day-to-day decision minutiae"
+    ],
+    p2: [
+      "Confirm or reshape team allocation for FY27",
+      "Move from introductions to active PM/EM partnership",
+      "Tighten operational rigor where documentation or process is weak",
+      "Identify design-led opportunities for MVIP/RCC migration",
+      "Start building team PMs/GMs framework with Ava",
+      "Establish recurring PM/EM cadences on each squad"
+    ],
+    p3: [
+      "Fully own performance management, feedback, and coaching",
+      "Lock in project ownership clarity for the full team",
+      "Build hiring POV — Carolina backfill + FY27 headcount",
+      "Become a visible voice in FY27 strategy across all three areas",
+      "Identify high-potential designers and address any performance gaps",
+      "Enter all team PMs/GMs in system before June 22 deadline"
+    ]
+  };
+
+  Object.entries(phases).forEach(([id, items]) => {
+    const container = document.getElementById(id);
+    items.forEach((text, i) => {
+      const div = document.createElement('div');
+      div.className = 'check-item';
+      div.innerHTML = `<div class="checkbox"><span class="checkmark">✓</span></div><span class="check-text">${text}</span>`;
+      div.addEventListener('click', () => {
+        const box = div.querySelector('.checkbox');
+        const label = div.querySelector('.check-text');
+        box.classList.toggle('checked');
+        label.classList.toggle('done');
+      });
+      container.appendChild(div);
+    });
+  });
+</script>
+</body>
+</html>
